@@ -1,0 +1,96 @@
+<div class="dashboard-container" dir="rtl">
+    
+    <!-- Global Loading Indicator -->
+    @if (isLoading()) {
+        <mat-progress-bar mode="indeterminate" class="top-loader"></mat-progress-bar>
+    }
+
+    <h1>🛠️ מערכת ניהול מוסכים - מגדל</h1>
+
+    <!-- Action Card: Add New Garages -->
+    <mat-card class="actions-card" @fadeIn>
+        <mat-card-header>
+            <mat-card-title>הוספת מוסכים למאגר</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+            <div class="controls-row">
+
+                <mat-form-field appearance="outline" class="full-width" subscriptSizing="dynamic">
+                    <mat-label>בחר מוסכים מהמאגר הממשלתי</mat-label>
+                    <mat-select [formControl]="selectedGarages" multiple placeholder="אנא בחר מוסכים...">
+                        <mat-option *ngFor="let garage of govGarages()" [value]="garage">
+                            {{ garage.shemMosach }} | {{ garage.shemYishuv }} ({{ garage.miktzoa }})
+                        </mat-option>
+                    </mat-select>
+                </mat-form-field>
+
+                <button mat-raised-button color="primary" (click)="addSelectedGarages()"
+                    [disabled]="!selectedGarages.value?.length || isLoading()">
+                    <mat-icon>add_circle</mat-icon>
+                    הוסף למאגר
+                </button>
+
+            </div>
+        </mat-card-content>
+    </mat-card>
+
+    <!-- Search / Filter -->
+    <div class="filter-container" @fadeIn>
+        <mat-form-field appearance="outline" class="search-field" subscriptSizing="dynamic">
+            <mat-label>חפש בטבלה (שם, עיר, מקצוע...)</mat-label>
+            <input matInput (keyup)="applyFilter($event)" placeholder="לדוגמה: פחחות, תל אביב...">
+            <mat-icon matSuffix>search</mat-icon>
+        </mat-form-field>
+    </div>
+
+    <!-- Data Table -->
+    <div class="table-container mat-elevation-z8" @fadeIn>
+        <table mat-table [dataSource]="dataSource">
+
+            <!-- ID Column -->
+            <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef> מזהה </th>
+                <td mat-cell *matCellDef="let element"> {{element.id}} </td>
+            </ng-container>
+
+            <!-- License Number Column -->
+            <ng-container matColumnDef="misparMosach">
+                <th mat-header-cell *matHeaderCellDef> מס' רישיון </th>
+                <td mat-cell *matCellDef="let element"> {{element.misparMosach}} </td>
+            </ng-container>
+
+            <!-- Name Column -->
+            <ng-container matColumnDef="shemMosach">
+                <th mat-header-cell *matHeaderCellDef> שם המוסך </th>
+                <td mat-cell *matCellDef="let element"> <b>{{element.shemMosach}}</b> </td>
+            </ng-container>
+
+            <!-- City Column -->
+            <ng-container matColumnDef="shemYishuv">
+                <th mat-header-cell *matHeaderCellDef> יישוב </th>
+                <td mat-cell *matCellDef="let element"> {{element.shemYishuv}} </td>
+            </ng-container>
+
+            <!-- Phone Column -->
+            <ng-container matColumnDef="telefon">
+                <th mat-header-cell *matHeaderCellDef> טלפון </th>
+                <td mat-cell *matCellDef="let element"> {{element.telefon}} </td>
+            </ng-container>
+
+            <!-- Profession Column -->
+            <ng-container matColumnDef="miktzoa">
+                <th mat-header-cell *matHeaderCellDef> מקצוע </th>
+                <td mat-cell *matCellDef="let element"> {{element.miktzoa}} </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+            
+            <tr class="mat-row" *matNoDataRow>
+                <td class="mat-cell no-data-cell" colspan="6">
+                    לא נמצאו נתונים התואמים לחיפוש.
+                </td>
+            </tr>
+        </table>
+    </div>
+</div>
